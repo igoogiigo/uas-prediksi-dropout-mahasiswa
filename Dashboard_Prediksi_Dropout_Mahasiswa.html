@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Deteksi Dini Risiko Drop-out Mahasiswa — UPH UAS</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1a202c;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --danger: #dc2626;
+    --danger-light: #fef2f2;
+    --warning: #d97706;
+    --warning-light: #fffbeb;
+    --success: #16a34a;
+    --success-light: #f0fdf4;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 24px 32px;
+    box-shadow: 0 4px 20px rgba(15,23,42,0.18);
+  }
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .badge-top {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .header h1 { font-size: 24px; font-weight: 700; }
+  .header p { font-size: 13.5px; color: #cbd5e1; margin-top: 2px; }
+  .header-meta {
+    text-align: right;
+    font-size: 13px;
+    color: #e2e8f0;
+  }
+  .header-meta strong { color: #fff; }
+
+  /* Container */
+  .container {
+    max-width: 1280px;
+    margin: 24px auto;
+    padding: 0 24px 48px;
+  }
+
+  /* KPI Row */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    background: var(--primary);
+  }
+  .kpi-card.green::before { background: var(--success); }
+  .kpi-card.orange::before { background: var(--warning); }
+  .kpi-card.red::before { background: var(--danger); }
+  .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi-val { font-size: 30px; font-weight: 800; margin: 6px 0 4px; color: var(--text); }
+  .kpi-sub { font-size: 12.5px; color: var(--muted); }
+  .kpi-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--success-light);
+    color: var(--success);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: var(--card);
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { background: #f1f5f9; color: var(--text); }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+  }
+  .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Grid & Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; margin-bottom: 20px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .card h2 { font-size: 17px; font-weight: 700; margin-bottom: 4px; color: #0f172a; }
+  .card .subtitle { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+  /* Formula Box */
+  .formula-box {
+    background: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 16px;
+    color: #1e3a8a;
+  }
+  .formula-box code {
+    background: rgba(255,255,255,0.8);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+
+  /* Horizontal Bar Rows */
+  .bar-row { margin-bottom: 12px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .bar-track { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; font-weight: 700; color: #334155; font-size: 12.5px; text-transform: uppercase; }
+  tr:hover td { background: #f8fafc; }
+  .tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .tag-red { background: var(--danger-light); color: var(--danger); }
+  .tag-orange { background: var(--warning-light); color: var(--warning); }
+  .tag-green { background: var(--success-light); color: var(--success); }
+  .tag-blue { background: var(--primary-light); color: var(--primary); }
+
+  /* Confusion Matrix */
+  .cm-grid {
+    display: grid;
+    grid-template-columns: 120px 1fr 1fr;
+    gap: 10px;
+    align-items: center;
+    text-align: center;
+    margin: 16px 0;
+  }
+  .cm-header { font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .cm-cell {
+    padding: 20px 14px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    transition: transform 0.15s;
+  }
+  .cm-cell:hover { transform: scale(1.02); }
+  .cm-num { font-size: 28px; font-weight: 800; }
+  .cm-lbl { font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+  .cm-desc { font-size: 11.5px; opacity: 0.85; margin-top: 4px; }
+  .cm-tn { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .cm-fp { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+  .cm-fn { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .cm-tp { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+
+  /* Simulator */
+  .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 820px) { .sim-grid, .grid-2 { grid-template-columns: 1fr; } }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+  .form-group input[type="range"] { width: 100%; accent-color: var(--primary); }
+  .form-group select {
+    width: 100%; padding: 9px 12px; border-radius: 8px;
+    border: 1px solid #cbd5e1; font-size: 13.5px; background: #fff;
+  }
+  .sim-result {
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .sim-score { font-size: 52px; font-weight: 800; line-height: 1.1; margin: 10px 0; }
+  .sim-sop {
+    margin-top: 16px;
+    text-align: left;
+    background: #fff;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  /* SVG Chart container */
+  .svg-wrap { width: 100%; overflow-x: auto; }
+  svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+  .footer {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <span class="badge-top">UAS • KECERDASAN ARTIFISIAL SAINS DATA DASAR • CRISP-DM</span>
+      <h1>Dashboard Deteksi Dini Risiko Drop-out Mahasiswa</h1>
+      <p>Model Prediktif: Logistic Regression (C=0,1) • Dataset: 4.424 Mahasiswa & 36 Fitur</p>
+    </div>
+    <div class="header-meta">
+      <div><strong>Kelompok 3</strong> • Universitas Pelita Harapan</div>
+      <div>Dosen: Ardian Pamungkas, S.Kom., M.Kom.</div>
+      <div>Status Target KPI: <strong>Terpenuhi (&gt;80%) ✓</strong></div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- KPI Summary -->
+  <div class="kpi-grid">
+    <div class="kpi-card green">
+      <div class="kpi-label">Akurasi Data Uji</div>
+      <div class="kpi-val">88,47%</div>
+      <div class="kpi-sub"><span class="kpi-pill">Target &ge; 80% ✓</span> (n = 885)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Recall Dropout (Sensitivitas)</div>
+      <div class="kpi-val">84,86%</div>
+      <div class="kpi-sub">241 dari 284 DO tertangkap</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Drop-out Risk Coverage</div>
+      <div class="kpi-val">90,14%</div>
+      <div class="kpi-sub">256/284 DO di level Tinggi + Sedang</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ROC-AUC Score</div>
+      <div class="kpi-val">0,933</div>
+      <div class="kpi-sub">Daya pembeda sangat kuat</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Early Warning Smt 1</div>
+      <div class="kpi-val">86,21%</div>
+      <div class="kpi-sub">Recall 81,69% (tanpa data Smt 2)</div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('eda', this)">1. Ringkasan & EDA</button>
+    <button class="tab-btn" onclick="openTab('eval3', this)">2. Evaluasi 3 Kelas & Overfitting</button>
+    <button class="tab-btn" onclick="openTab('cm', this)">3. Recall & Confusion Matrix</button>
+    <button class="tab-btn" onclick="openTab('coverage', this)">4. Risk Coverage & Fitur</button>
+    <button class="tab-btn" onclick="openTab('sim', this)">5. Simulasi Risiko & SOP</button>
+  </div>
+
+  <!-- TAB 1: EDA -->
+  <div id="tab-eda" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Profil Dataset & Proporsi Drop-out</h2>
+        <div class="subtitle">Total 4.424 mahasiswa, 36 fitur, 0 missing values (UCI / Realinho et al., 2022)</div>
+        <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <circle cx="90" cy="90" r="68" fill="none" stroke="#e2e8f0" stroke-width="26"/>
+            <!-- 32.12% of 2*pi*68 (427.25) = 137.2 -->
+            <circle cx="90" cy="90" r="68" fill="none" stroke="#dc2626" stroke-width="26"
+                    stroke-dasharray="137.2 290.05" transform="rotate(-90 90 90)"/>
+            <text x="90" y="86" text-anchor="middle" font-size="22" font-weight="800" fill="#dc2626">32,12%</text>
+            <text x="90" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">Dropout</text>
+          </svg>
+          <div style="flex:1; min-width:200px;">
+            <div style="margin-bottom:10px;">
+              <span class="tag tag-red">Dropout: 1.421 (32,12%)</span>
+              <p style="font-size:12.5px; color:var(--muted); margin-top:4px;">Mahasiswa berhenti studi (fokus deteksi dini).</p>
+            </div>
+            <div>
+              <span class="tag tag-green">Bukan Dropout: 3.003 (67,88%)</span>
+              <p style="font-size:12.5px; color:var(--muted); margin-top:4px;">Gabungan Graduate (49,9%) &amp; Enrolled (17,9%).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Kelompok Mahasiswa Paling Rawan Drop-out (EDA)</h2>
+        <div class="subtitle">Persentase drop-out aktual vs rata-rata kampus (32,12%)</div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>Biaya kuliah belum lunas (n=528)</span><span style="color:var(--danger)">86,55% (2,69x)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:86.55%; background:#dc2626;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>Lulus &le; 2 MK di Semester 2 (n=1.182)</span><span style="color:var(--danger)">78,60% (2,45x)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:78.6%; background:#ea580c;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>Lulus &le; 2 MK di Semester 1 (n=1.005)</span><span style="color:var(--warning)">77,11% (2,40x)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:77.11%; background:#d97706;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>Memiliki utang / Debtor (n=503)</span><span>62,03% (1,93x)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:62.03%; background:#f59e0b;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>Usia masuk &gt; 25 tahun (n=1.045)</span><span>55,89% (1,74x)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:55.89%; background:#3b82f6;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>Tanpa beasiswa (n=3.325)</span><span>38,71% (1,21x)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:38.71%; background:#64748b;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: EVAL 3 CLASS & OVERFITTING -->
+  <div id="tab-eval3" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Evaluasi Awal 3 Kelas: Dropout, Enrolled, &amp; Graduate</h2>
+        <div class="subtitle">Random Forest Baseline (Akurasi: 78,87% | n = 885) — Alasan beralih ke Target Biner</div>
+        <div class="svg-wrap">
+          <svg width="480" height="270" viewBox="0 0 480 270">
+            <!-- Grid -->
+            <line x1="50" y1="220" x2="460" y2="220" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="50" y1="30" x2="50" y2="220" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="50" y1="125" x2="460" y2="125" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <line x1="50" y1="30" x2="460" y2="30" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <text x="40" y="224" text-anchor="end" font-size="11" fill="#64748b">0%</text>
+            <text x="40" y="129" text-anchor="end" font-size="11" fill="#64748b">50%</text>
+            <text x="40" y="34" text-anchor="end" font-size="11" fill="#64748b">100%</text>
+
+            <!-- Dropout (n=284): P=85, R=77, F1=81 -->
+            <rect x="75" y="58.5" width="26" height="161.5" fill="#2563eb" rx="3"/>
+            <text x="88" y="52" text-anchor="middle" font-size="10.5" font-weight="700">85%</text>
+            <rect x="104" y="73.7" width="26" height="146.3" fill="#ea580c" rx="3"/>
+            <text x="117" y="67" text-anchor="middle" font-size="10.5" font-weight="700">77%</text>
+            <rect x="133" y="66.1" width="26" height="153.9" fill="#16a34a" rx="3"/>
+            <text x="146" y="60" text-anchor="middle" font-size="10.5" font-weight="700">81%</text>
+            <text x="117" y="240" text-anchor="middle" font-size="12" font-weight="700">Dropout (284)</text>
+
+            <!-- Enrolled (n=162): P=55, R=53, F1=54 -->
+            <rect x="198" y="22" width="106" height="205" fill="none" stroke="#dc2626" stroke-width="2" rx="6"/>
+            <text x="251" y="15" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">Ambigu (Recall 53%)</text>
+            <rect x="208" y="115.5" width="26" height="104.5" fill="#2563eb" rx="3"/>
+            <text x="221" y="109" text-anchor="middle" font-size="10.5" font-weight="700">55%</text>
+            <rect x="237" y="119.3" width="26" height="100.7" fill="#ea580c" rx="3"/>
+            <text x="250" y="113" text-anchor="middle" font-size="10.5" font-weight="700">53%</text>
+            <rect x="266" y="117.4" width="26" height="102.6" fill="#16a34a" rx="3"/>
+            <text x="279" y="111" text-anchor="middle" font-size="10.5" font-weight="700">54%</text>
+            <text x="250" y="240" text-anchor="middle" font-size="12" font-weight="700">Enrolled (162)</text>
+
+            <!-- Graduate (n=439): P=83, R=89, F1=86 -->
+            <rect x="341" y="62.3" width="26" height="157.7" fill="#2563eb" rx="3"/>
+            <text x="354" y="56" text-anchor="middle" font-size="10.5" font-weight="700">83%</text>
+            <rect x="370" y="50.9" width="26" height="169.1" fill="#ea580c" rx="3"/>
+            <text x="383" y="45" text-anchor="middle" font-size="10.5" font-weight="700">89%</text>
+            <rect x="399" y="56.6" width="26" height="163.4" fill="#16a34a" rx="3"/>
+            <text x="412" y="50" text-anchor="middle" font-size="10.5" font-weight="700">86%</text>
+            <text x="383" y="240" text-anchor="middle" font-size="12" font-weight="700">Graduate (439)</text>
+
+            <!-- Legend -->
+            <rect x="130" y="254" width="12" height="12" fill="#2563eb"/><text x="147" y="264" font-size="11">Precision</text>
+            <rect x="220" y="254" width="12" height="12" fill="#ea580c"/><text x="237" y="264" font-size="11">Recall</text>
+            <rect x="300" y="254" width="12" height="12" fill="#16a34a"/><text x="317" y="264" font-size="11">F1-Score</text>
+          </svg>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin-top:10px;">
+          <strong>Kesimpulan:</strong> Kelas <em>Graduate</em> sangat mudah dikenali (Recall 89%), namun <em>Enrolled</em> sulit dibedakan (Recall 53%) karena masih kuliah. Maka <em>Enrolled + Graduate</em> digabung menjadi kelas aman (<strong>Bukan Dropout</strong>).
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Komparasi 4 Algoritma &amp; Diagnosis Overfitting (5-Fold CV)</h2>
+        <div class="subtitle">Pemilihan model mempertimbangkan stabilitas (Gap Latih vs CV) dan F1/Recall Dropout</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Algoritma</th>
+              <th>Acc Latih</th>
+              <th>Acc CV</th>
+              <th>Recall CV</th>
+              <th>Gap Latih-CV</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:#eff6ff;">
+              <td><strong>Logistic Regression</strong></td>
+              <td>87,8%</td>
+              <td>86,0%</td>
+              <td><strong>80,7%</strong></td>
+              <td><strong>1,9%</strong></td>
+              <td><span class="tag tag-green">Terpilih ✓</span></td>
+            </tr>
+            <tr>
+              <td>Random Forest</td>
+              <td>100,0%</td>
+              <td>86,6%</td>
+              <td>75,9%</td>
+              <td>13,4%</td>
+              <td><span class="tag tag-red">Overfitting</span></td>
+            </tr>
+            <tr>
+              <td>Gradient Boosting</td>
+              <td>99,0%</td>
+              <td>87,0%</td>
+              <td>73,6%</td>
+              <td>12,0%</td>
+              <td><span class="tag tag-red">Overfitting</span></td>
+            </tr>
+            <tr>
+              <td>Decision Tree</td>
+              <td>88,2%</td>
+              <td>85,4%</td>
+              <td>67,4%</td>
+              <td>2,8%</td>
+              <td><span class="tag tag-orange">Recall Rendah</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="formula-box" style="margin-top:16px; margin-bottom:0;">
+          <strong>Kenapa Logistic Regression (C=0,1) menang?</strong><br>
+          Meski <em>Random Forest</em> mendapat 100% di data latih, skornya anjlok 13,4% saat diuji silang (menghafal data). <em>Logistic Regression</em> hanya punya selisih <strong>1,9%</strong> dan mencatat <strong>Recall CV tertinggi (80,7%)</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: RECALL & CONFUSION MATRIX -->
+  <div id="tab-cm" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Confusion Matrix — Data Uji Independen (n = 885)</h2>
+        <div class="subtitle">Logistic Regression (C=0,1) | Threshold = 0,50</div>
+        <div class="cm-grid">
+          <div></div>
+          <div class="cm-header">Prediksi: Aman (0)</div>
+          <div class="cm-header">Prediksi: Dropout (1)</div>
+
+          <div class="cm-header" style="text-align:right; padding-right:8px;">Aktual:<br>Aman (601)</div>
+          <div class="cm-cell cm-tn">
+            <div class="cm-num">542</div>
+            <div class="cm-lbl">True Negative (TN)</div>
+            <div class="cm-desc">Aman &amp; ditebak tepat</div>
+          </div>
+          <div class="cm-cell cm-fp">
+            <div class="cm-num">59</div>
+            <div class="cm-lbl">False Positive (FP)</div>
+            <div class="cm-desc">Salah tebak (konseling ekstra)</div>
+          </div>
+
+          <div class="cm-header" style="text-align:right; padding-right:8px;">Aktual:<br>Dropout (284)</div>
+          <div class="cm-cell cm-fn">
+            <div class="cm-num">43</div>
+            <div class="cm-lbl">False Negative (FN)</div>
+            <div class="cm-desc">DO terlewat (ditekan minimal)</div>
+          </div>
+          <div class="cm-cell cm-tp">
+            <div class="cm-num">241</div>
+            <div class="cm-lbl">True Positive (TP)</div>
+            <div class="cm-desc">DO berhasil diselamatkan!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rumus Recall, Precision, &amp; Perbandingan Early Warning Smt 1</h2>
+        <div class="subtitle">Kenapa Recall diprioritaskan daripada Precision?</div>
+        <div class="formula-box">
+          <strong>Recall (Sensitivitas Dropout):</strong><br>
+          <code>Recall = TP / (TP + FN) = 241 / (241 + 43) = 84,86%</code><br><br>
+          <strong>Precision (Ketepatan Prediksi Dropout):</strong><br>
+          <code>Precision = TP / (TP + FP) = 241 / (241 + 59) = 80,33%</code>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Metrik Evaluasi</th>
+              <th>Model Penuh (Smt 1 + 2)</th>
+              <th>Early Warning (Smt 1 Saja)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Accuracy</strong></td><td><strong>88,47%</strong></td><td>86,21%</td></tr>
+            <tr><td><strong>Recall (Dropout)</strong></td><td><strong>84,86%</strong></td><td>81,69%</td></tr>
+            <tr><td><strong>Precision (Dropout)</strong></td><td>80,33%</td><td>76,82%</td></tr>
+            <tr><td><strong>F1-Score (Dropout)</strong></td><td>82,53%</td><td>79,18%</td></tr>
+            <tr><td><strong>ROC-AUC</strong></td><td><strong>0,9331</strong></td><td>0,9137</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: RISK COVERAGE & FEATURES -->
+  <div id="tab-coverage" class="tab-panel">
+    <div class="card">
+      <h2>Rumus &amp; Grafik Drop-out Risk Coverage (90,14%)</h2>
+      <div class="subtitle">Mengukur persentase mahasiswa drop-out aktual yang berhasil dijaring oleh kelompok intervensi</div>
+      <div class="formula-box">
+        <code>Drop-out Risk Coverage = (Dropout Tinggi + Dropout Sedang) / Total Dropout Aktual × 100% = (226 + 30) / 284 × 100% = 90,14%</code>
+      </div>
+      <div class="grid-2" style="margin-bottom:0;">
+        <div>
+          <h3 style="font-size:14.5px; margin-bottom:10px;">A. Tingkat Drop-out Aktual per Kategori Risiko</h3>
+          <table>
+            <thead>
+              <tr><th>Kategori Risiko</th><th>Jumlah Mhs</th><th>DO Aktual</th><th>% DO di Grup</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="tag tag-red">Tinggi (P &ge; 0,60)</span></td>
+                <td>261</td><td><strong>226</strong></td><td><strong>86,59%</strong></td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-orange">Sedang (0,30–0,59)</span></td>
+                <td>127</td><td><strong>30</strong></td><td><strong>23,62%</strong></td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-green">Rendah (P &lt; 0,30)</span></td>
+                <td>497</td><td>28</td><td>5,63%</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="font-size:12.5px; color:var(--muted); margin-top:10px;">
+            Dengan mendampingi <strong>43,8%</strong> mahasiswa (Tinggi + Sedang = 388 orang), kampus menjaring <strong>90,14%</strong> (256/284) calon drop-out!
+          </p>
+        </div>
+
+        <div class="svg-wrap">
+          <h3 style="font-size:14.5px; margin-bottom:10px;">B. Grafik Kumulatif Drop-out Risk Coverage</h3>
+          <svg width="460" height="240" viewBox="0 0 460 240">
+            <line x1="50" y1="195" x2="430" y2="195" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="50" y1="25" x2="50" y2="195" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="40" y="199" text-anchor="end" font-size="11" fill="#64748b">0%</text>
+            <text x="40" y="114" text-anchor="end" font-size="11" fill="#64748b">50%</text>
+            <text x="40" y="29" text-anchor="end" font-size="11" fill="#64748b">100%</text>
+
+            <!-- 90.14% dashed line: y = 195 - 0.9014*170 = 41.76 -->
+            <line x1="50" y1="41.8" x2="430" y2="41.8" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5"/>
+
+            <!-- Bar 1: Tinggi Saja (79.58% -> h=135.3) -->
+            <rect x="85" y="59.7" width="76" height="135.3" fill="#dc2626" rx="3"/>
+            <text x="123" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">226 DO</text>
+            <text x="123" y="52" text-anchor="middle" font-size="12" font-weight="700">79,58%</text>
+            <text x="123" y="214" text-anchor="middle" font-size="11.5" font-weight="700">Tinggi Saja</text>
+
+            <!-- Bar 2: Risk Coverage (90.14% -> 135.3 + 18) -->
+            <rect x="200" y="37" width="84" height="160" fill="none" stroke="#2563eb" stroke-width="2.5" rx="4"/>
+            <rect x="204" y="59.7" width="76" height="135.3" fill="#dc2626"/>
+            <rect x="204" y="41.8" width="76" height="17.9" fill="#f59e0b"/>
+            <text x="242" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">226</text>
+            <text x="242" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">+30</text>
+            <text x="242" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#2563eb">90,14%</text>
+            <text x="242" y="214" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">Risk Coverage</text>
+            <text x="242" y="228" text-anchor="middle" font-size="10.5" fill="#64748b">(Tinggi + Sedang)</text>
+
+            <!-- Bar 3: Total 100% -->
+            <rect x="323" y="59.7" width="76" height="135.3" fill="#dc2626"/>
+            <rect x="323" y="41.8" width="76" height="17.9" fill="#f59e0b"/>
+            <rect x="323" y="25" width="76" height="16.8" fill="#16a34a"/>
+            <text x="361" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">226</text>
+            <text x="361" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">+30</text>
+            <text x="361" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">+28</text>
+            <text x="361" y="19" text-anchor="middle" font-size="11.5" font-weight="700">100,00%</text>
+            <text x="361" y="214" text-anchor="middle" font-size="11.5" font-weight="700">Total DO</text>
+            <text x="361" y="228" text-anchor="middle" font-size="10.5" fill="#64748b">(+Rendah)</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Top 7 Faktor Penentu (Permutation Feature Importance)</h2>
+      <div class="subtitle">Penurunan skor F1 model apabila nilai fitur diacak pada data uji</div>
+      <div class="bar-row"><div class="bar-meta"><span>1. Curricular units 2nd sem (approved)</span><span>0,2513</span></div><div class="bar-track"><div class="bar-fill" style="width:100%; background:#1d4ed8;"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>2. Curricular units 1st sem (approved)</span><span>0,0863</span></div><div class="bar-track"><div class="bar-fill" style="width:34.3%; background:#2563eb;"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>3. Tuition fees up to date (Pembayaran UKT)</span><span>0,0706</span></div><div class="bar-track"><div class="bar-fill" style="width:28.1%; background:#dc2626;"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>4. Curricular units 2nd sem (enrolled)</span><span>0,0463</span></div><div class="bar-track"><div class="bar-fill" style="width:18.4%; background:#3b82f6;"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>5. Curricular units 1st sem (enrolled)</span><span>0,0232</span></div><div class="bar-track"><div class="bar-fill" style="width:9.2%; background:#60a5fa;"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>6. Curricular units 2nd sem (grade)</span><span>0,0216</span></div><div class="bar-track"><div class="bar-fill" style="width:8.6%; background:#60a5fa;"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>7. Curricular units 2nd sem (credited)</span><span>0,0194</span></div><div class="bar-track"><div class="bar-fill" style="width:7.7%; background:#93c5fd;"></div></div></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: SIMULATOR & SOP -->
+  <div id="tab-sim" class="tab-panel">
+    <div class="card">
+      <h2>Simulasi Interaktif Skor Risiko Mahasiswa &amp; SOP Intervensi</h2>
+      <div class="subtitle">Ubah profil akademik &amp; keuangan di sebelah kiri untuk melihat simulasi estimasi risiko &amp; rekomendasi tindakan dosen wali</div>
+      <div class="sim-grid">
+        <div>
+          <div class="form-group">
+            <label>Status Pembayaran UKT (Tuition fees up to date)</label>
+            <select id="sim-ukt" onchange="updateSim()">
+              <option value="1">Lunas / Lancar (1)</option>
+              <option value="0">Menunggak / Belum Lunas (0)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Mata Kuliah Lulus Semester 1: <strong id="lbl-s1">5</strong> MK</label>
+            <input type="range" id="sim-s1" min="0" max="10" value="5" oninput="updateSim()">
+          </div>
+          <div class="form-group">
+            <label>Mata Kuliah Lulus Semester 2: <strong id="lbl-s2">5</strong> MK</label>
+            <input type="range" id="sim-s2" min="0" max="10" value="5" oninput="updateSim()">
+          </div>
+          <div class="form-group">
+            <label>Status Beasiswa &amp; Utang</label>
+            <select id="sim-schol" onchange="updateSim()">
+              <option value="0">Tanpa Beasiswa, Tidak Punya Utang</option>
+              <option value="1">Penerima Beasiswa</option>
+              <option value="-1">Tanpa Beasiswa + Punya Utang (Debtor)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Usia Saat Masuk Kuliah: <strong id="lbl-age">19</strong> tahun</label>
+            <input type="range" id="sim-age" min="17" max="45" value="19" oninput="updateSim()">
+          </div>
+        </div>
+
+        <div class="sim-result" id="sim-box">
+          <div style="font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase;">Estimasi Skor Risiko Drop-out</div>
+          <div class="sim-score" id="sim-pct">18,4%</div>
+          <div><span class="tag tag-green" id="sim-badge" style="font-size:14px; padding:5px 14px;">RISIKO RENDAH</span></div>
+          <div class="sim-sop" id="sim-sop">
+            <strong>Tindakan Prioritas:</strong> Pemantauan rutin melalui sistem akademik; tidak perlu intervensi khusus.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Audit Kewajaran (Fairness Audit) Antar Kelompok</h2>
+      <div class="subtitle">Memastikan model adil dan tetap menggunakan peran manusia (Human-in-the-Loop)</div>
+      <table>
+        <thead>
+          <tr><th>Faktor</th><th>Kelompok</th><th>n</th><th>% DO Aktual</th><th>Recall</th><th>Catatan Etika</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Gender</td><td>Perempuan</td><td>564</td><td>24,5%</td><td>83,3%</td><td><span class="tag tag-green">Seimbang / Adil</span></td></tr>
+          <tr><td>Gender</td><td>Laki-laki</td><td>321</td><td>45,5%</td><td>86,3%</td><td><span class="tag tag-green">Seimbang / Adil</span></td></tr>
+          <tr><td>Beasiswa</td><td>Tanpa Beasiswa</td><td>654</td><td>39,0%</td><td>87,5%</td><td><span class="tag tag-blue">Normal</span></td></tr>
+          <tr style="background:#fef2f2;">
+            <td>Beasiswa</td><td><strong>Penerima Beasiswa</strong></td><td>231</td><td>12,6%</td><td><strong>62,1%</strong></td>
+            <td><span class="tag tag-red">Perlu Human-in-the-Loop</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    Dibuat dari hasil <code>UAS_Prediksi_Dropout_Mahasiswa.ipynb</code> • Kelompok 3 UPH (2026)
+  </div>
+</div>
+
+<script>
+function openTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function updateSim() {
+  const ukt = parseInt(document.getElementById('sim-ukt').value, 10);
+  const s1 = parseInt(document.getElementById('sim-s1').value, 10);
+  const s2 = parseInt(document.getElementById('sim-s2').value, 10);
+  const schol = parseInt(document.getElementById('sim-schol').value, 10);
+  const age = parseInt(document.getElementById('sim-age').value, 10);
+
+  document.getElementById('lbl-s1').innerText = s1;
+  document.getElementById('lbl-s2').innerText = s2;
+  document.getElementById('lbl-age').innerText = age;
+
+  // Logistic approximation calibrated to EDA & Permutation Importance weights
+  let z = 1.15
+    + (ukt === 0 ? 2.45 : -0.65)
+    - 0.32 * s1
+    - 0.55 * s2
+    + (schol === 1 ? -0.95 : (schol === -1 ? 0.90 : 0))
+    + 0.055 * (age - 20);
+
+  const prob = 1 / (1 + Math.exp(-z));
+  const pct = (prob * 100).toFixed(1).replace('.', ',') + '%';
+  document.getElementById('sim-pct').innerText = pct;
+
+  const badge = document.getElementById('sim-badge');
+  const sop = document.getElementById('sim-sop');
+  const pctEl = document.getElementById('sim-pct');
+
+  if (prob >= 0.60) {
+    pctEl.style.color = '#dc2626';
+    badge.className = 'tag tag-red';
+    badge.innerText = 'RISIKO TINGGI (P ≥ 60%)';
+    sop.innerHTML = '<strong>Tindakan Prioritas (Tier 1):</strong> Konseling akademik individual segera; tinjau keringanan/cicilan UKT &amp; peluang beasiswa; dosen wali wajib menghubungi mahasiswa maksimal dalam 1 minggu.';
+  } else if (prob >= 0.30) {
+    pctEl.style.color = '#d97706';
+    badge.className = 'tag tag-orange';
+    badge.innerText = 'RISIKO SEDANG (30%–59%)';
+    sop.innerHTML = '<strong>Tindakan Prioritas (Tier 2):</strong> Masukkan ke kelas penguatan/mentoring sebaya pada mata kuliah dengan kelulusan rendah; pantau nilai &amp; pembayaran tiap bulan.';
+  } else {
+    pctEl.style.color = '#16a34a';
+    badge.className = 'tag tag-green';
+    badge.innerText = 'RISIKO RENDAH (P < 30%)';
+    sop.innerHTML = '<strong>Tindakan Prioritas (Tier 3):</strong> Pemantauan rutin melalui sistem akademik (KHS); tidak perlu intervensi khusus.';
+  }
+}
+updateSim();
+</script>
+</body>
+</html>
