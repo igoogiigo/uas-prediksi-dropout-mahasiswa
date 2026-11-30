@@ -284,29 +284,29 @@
   <!-- KPI Summary -->
   <div class="kpi-grid">
     <div class="kpi-card green">
-      <div class="kpi-label">Akurasi Data Uji</div>
+      <div class="kpi-label">Test Accuracy</div>
       <div class="kpi-val">88,47%</div>
       <div class="kpi-sub"><span class="kpi-pill">Target &ge; 80% ✓</span> (n = 885)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Recall Dropout (Sensitivitas)</div>
+      <div class="kpi-label">Dropout Recall</div>
       <div class="kpi-val">84,86%</div>
-      <div class="kpi-sub">241 dari 284 DO tertangkap</div>
+      <div class="kpi-sub">241 dari 284 Dropout terdeteksi</div>
     </div>
     <div class="kpi-card orange">
       <div class="kpi-label">Drop-out Risk Coverage</div>
       <div class="kpi-val">90,14%</div>
-      <div class="kpi-sub">256/284 DO di level Tinggi + Sedang</div>
+      <div class="kpi-sub">256/284 Dropout di tier Tinggi + Sedang</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">ROC-AUC Score</div>
       <div class="kpi-val">0,933</div>
-      <div class="kpi-sub">Daya pembeda sangat kuat</div>
+      <div class="kpi-sub">Discriminative power sangat kuat</div>
     </div>
     <div class="kpi-card red">
-      <div class="kpi-label">Early Warning Smt 1</div>
+      <div class="kpi-label">Early Warning (Sem 1)</div>
       <div class="kpi-val">86,21%</div>
-      <div class="kpi-sub">Recall 81,69% (tanpa data Smt 2)</div>
+      <div class="kpi-sub">Recall 81,69% (tanpa data Sem 2)</div>
     </div>
   </div>
 
@@ -436,16 +436,16 @@
       </div>
 
       <div class="card">
-        <h2>Komparasi 4 Algoritma &amp; Diagnosis Overfitting (5-Fold CV)</h2>
-        <div class="subtitle">Pemilihan model mempertimbangkan stabilitas (Gap Latih vs CV) dan F1/Recall Dropout</div>
+        <h2>Model Comparison &amp; Overfitting Diagnosis (5-Fold Cross-Validation)</h2>
+        <div class="subtitle">Model dipilih berdasarkan stabilitas (<code>Train–CV Gap</code>) dan <code>CV Recall</code> pada kelas Dropout</div>
         <table>
           <thead>
             <tr>
-              <th>Algoritma</th>
-              <th>Acc Latih</th>
-              <th>Acc CV</th>
-              <th>Recall CV</th>
-              <th>Gap Latih-CV</th>
+              <th>Algorithm</th>
+              <th>Train Accuracy</th>
+              <th>CV Accuracy</th>
+              <th>CV Recall</th>
+              <th>Train–CV Gap</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -456,7 +456,7 @@
               <td>86,0%</td>
               <td><strong>80,7%</strong></td>
               <td><strong>1,9%</strong></td>
-              <td><span class="tag tag-green">Terpilih ✓</span></td>
+              <td><span class="tag tag-green">Selected ✓</span></td>
             </tr>
             <tr>
               <td>Random Forest</td>
@@ -480,13 +480,16 @@
               <td>85,4%</td>
               <td>67,4%</td>
               <td>2,8%</td>
-              <td><span class="tag tag-orange">Recall Rendah</span></td>
+              <td><span class="tag tag-orange">Low Recall</span></td>
             </tr>
           </tbody>
         </table>
-        <div class="formula-box" style="margin-top:16px; margin-bottom:0;">
-          <strong>Kenapa Logistic Regression (C=0,1) menang?</strong><br>
-          Meski <em>Random Forest</em> mendapat 100% di data latih, skornya anjlok 13,4% saat diuji silang (menghafal data). <em>Logistic Regression</em> hanya punya selisih <strong>1,9%</strong> dan mencatat <strong>Recall CV tertinggi (80,7%)</strong>.
+        <div class="formula-box" style="margin-top:16px; margin-bottom:0; font-size:13px; line-height:1.6;">
+          <strong>Penjelasan Istilah &amp; Status Model:</strong><br>
+          &bull; <strong>Apa itu CV?</strong> <code>CV = 5-Fold Cross-Validation</code> (data <em>training</em> dibagi 5 bagian dan diuji bergantian 5 kali untuk mengukur konsistensi model pada data baru).<br>
+          &bull; <span class="tag tag-green">Selected ✓</span> <strong>Logistic Regression:</strong> <code>Train–CV Gap</code> paling kecil (<strong>1,9%</strong> &mdash; stabil, tidak menghafal) dan punya <code>CV Recall</code> tertinggi (<strong>80,7%</strong>).<br>
+          &bull; <span class="tag tag-red">Overfitting</span> <strong>Random Forest &amp; Gradient Boosting:</strong> <code>Train Accuracy</code> hampir sempurna (99%&ndash;100%), tapi anjlok ke 86,6%&ndash;87,0% di <code>CV</code> (<code>Gap</code> 12,0%&ndash;13,4%) karena hanya menghafal <em>training data</em>.<br>
+          &bull; <span class="tag tag-orange">Low Recall</span> <strong>Decision Tree:</strong> <code>Train–CV Gap</code> memang kecil (2,8%), tetapi <code>CV Recall</code> paling rendah (<strong>67,4%</strong>) sehingga terlalu banyak mahasiswa <em>drop-out</em> yang terlewat (<em>False Negative</em> tinggi).
         </div>
       </div>
     </div>
@@ -496,35 +499,35 @@
   <div id="tab-cm" class="tab-panel">
     <div class="grid-2">
       <div class="card">
-        <h2>Confusion Matrix — Data Uji Independen (n = 885)</h2>
-        <div class="subtitle">Logistic Regression (C=0,1) | Threshold = 0,50</div>
+        <h2>Confusion Matrix — Test Set (n = 885)</h2>
+        <div class="subtitle">Logistic Regression (C=0,1) | Decision Threshold = 0,50</div>
         <div class="cm-grid">
           <div></div>
-          <div class="cm-header">Prediksi: Aman (0)</div>
-          <div class="cm-header">Prediksi: Dropout (1)</div>
+          <div class="cm-header">Predicted: Non-Dropout (0)</div>
+          <div class="cm-header">Predicted: Dropout (1)</div>
 
-          <div class="cm-header" style="text-align:right; padding-right:8px;">Aktual:<br>Aman (601)</div>
+          <div class="cm-header" style="text-align:right; padding-right:8px;">Actual:<br>Non-Dropout (601)</div>
           <div class="cm-cell cm-tn">
             <div class="cm-num">542</div>
             <div class="cm-lbl">True Negative (TN)</div>
-            <div class="cm-desc">Aman &amp; ditebak tepat</div>
+            <div class="cm-desc">Non-Dropout terprediksi tepat</div>
           </div>
           <div class="cm-cell cm-fp">
             <div class="cm-num">59</div>
             <div class="cm-lbl">False Positive (FP)</div>
-            <div class="cm-desc">Salah tebak (konseling ekstra)</div>
+            <div class="cm-desc">False alarm (konseling ekstra)</div>
           </div>
 
-          <div class="cm-header" style="text-align:right; padding-right:8px;">Aktual:<br>Dropout (284)</div>
+          <div class="cm-header" style="text-align:right; padding-right:8px;">Actual:<br>Dropout (284)</div>
           <div class="cm-cell cm-fn">
             <div class="cm-num">43</div>
             <div class="cm-lbl">False Negative (FN)</div>
-            <div class="cm-desc">DO terlewat (ditekan minimal)</div>
+            <div class="cm-desc">Dropout terlewat (ditekan minimal)</div>
           </div>
           <div class="cm-cell cm-tp">
             <div class="cm-num">241</div>
             <div class="cm-lbl">True Positive (TP)</div>
-            <div class="cm-desc">DO berhasil diselamatkan!</div>
+            <div class="cm-desc">Dropout berhasil terdeteksi!</div>
           </div>
         </div>
       </div>
